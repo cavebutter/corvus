@@ -90,6 +90,15 @@ Phone (PWA)  ──Cloudflare Tunnel──>  corvus serve (FastAPI)
   - Mobile layout testing (status cards, activity feed, review items)
   - Tap target sizes for mobile review actions
 
+- [ ] **S21.11** Document content search from PWA
+  - Full-text search of Paperless OCR content via natural language query
+  - Leverages existing `run_fetch_pipeline()` and Paperless `?query=` full-text search API
+  - Ensure query interpreter reliably maps content-based queries (e.g. "documents related to the Cohen Family Trust") to `text_search` param
+  - Return content snippets showing why each document matched (Paperless `__search_hit__` highlights)
+  - PWA search page: text input, results list with title, date, correspondent, matched content snippet
+  - Voice path: "find documents about X" already routes via fetch pipeline — verify end-to-end
+  - No new infrastructure — Paperless maintains its own FTS index from OCR output
+
 - [ ] **S21.9** Tests
   - API endpoint tests (TestClient, mocked services)
   - WebSocket voice round-trip test

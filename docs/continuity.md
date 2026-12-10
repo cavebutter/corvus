@@ -4,7 +4,7 @@
 
 ---
 
-## Session: 2026-03-14 (session 25) — Voice WebSocket commit + Ntfy Notifications (S21.6–S21.7)
+## Session: 2026-03-14 (session 25) — S21.6 commit, Ntfy Notifications, Cloudflare Tunnel
 
 ### What was done
 
@@ -18,23 +18,40 @@
 - Hooked into `run_tag_pipeline()` and `run_email_triage()` — fire-and-forget after pipeline completes
 - `corvus digest --notify` flag sends digest text via push notification (for cron use)
 - `corvus notify [message]` — CLI test command to verify Ntfy connectivity
-- 19 new tests in `tests/test_ntfy.py`: send behavior (success, failure, network error, no config, trailing slash, priority/headers), all pipeline helpers, CLI notify command, digest --notify flag
+- Fixed secret leak: CLI output and error logs redacted to avoid exposing Ntfy topic name; httpx request logging suppressed for ntfy calls
+- Ntfy confirmed working on `ntfy.sh` — test notification received on phone
+- 19 new tests in `tests/test_ntfy.py`
 - Full suite: **715 passed**, 0 failed
+
+**S21.8: Cloudflare Tunnel setup**
+- Corvus is live at `https://corvus.jayco.dev` via existing `homelab-unraid` tunnel
+- Route: Cloudflare Edge → tunnel on Unraid (192.168.0.100) → Corvus on dev machine (192.168.0.92:8095)
+- Cloudflare Access enabled: email OTP login, 30-day session duration
+- PWA installed on phone, confirmed working on cellular (not LAN)
+- Setup guide: `docs/cloudflare_tunnel_setup.md`
+- Dashboard navigation note: published application routes are under Networks → Connectors → tunnel → Published application routes (not "Public Hostname" as older docs suggest)
 
 ### New files
 - `corvus/integrations/ntfy.py`
 - `tests/test_ntfy.py`
+- `docs/cloudflare_tunnel_setup.md`
 
 ### Modified files
 - `corvus/config.py` — `NTFY_SERVER`, `NTFY_TOPIC`
 - `corvus/cli.py` — `notify` command, `digest --notify` flag, `NTFY_SERVER`/`NTFY_TOPIC` imports
 - `corvus/orchestrator/pipelines.py` — notification hook after tag pipeline
 - `corvus/orchestrator/email_pipelines.py` — notification hook after email triage
-- `docs/backlog_current.md` — S21.7 marked done
+- `docs/backlog_current.md` — S21.7, S21.8 marked done
+
+### Current state
+- S21.6, S21.7 committed. S21.8 uncommitted (docs only, commit message provided).
+- Ntfy configured in `secrets/internal.env` with `ntfy.sh` server
+- Cloudflare tunnel and Access policy are live
 
 ### Next steps
-- Set `NTFY_SERVER` and `NTFY_TOPIC` in `secrets/internal.env` and test with `corvus notify`
-- Remaining Epic 21 stories: S21.8 (Cloudflare Tunnel), S21.9 (tests), S21.10 (UI polish)
+- Remaining Epic 21 stories: S21.9 (tests), S21.10 (UI polish)
+- Consider systemd service for keeping `corvus serve` running (documented in tunnel setup guide)
+- Test voice page over tunnel from phone
 
 ---
 

@@ -154,8 +154,6 @@ async def review_documents_list():
 @router.post("/review/documents/{item_id}/approve")
 async def review_documents_approve(item_id: str, body: ReviewAction | None = None):
     """Approve a document review item and apply changes to Paperless."""
-    import httpx
-
     from corvus.audit.logger import AuditLog
     from corvus.config import (
         AUDIT_LOG_PATH,
@@ -180,12 +178,7 @@ async def review_documents_approve(item_id: str, body: ReviewAction | None = Non
                 detail=f"Item already {item.status.value}",
             )
 
-        async with httpx.AsyncClient() as http:
-            paperless = PaperlessClient(
-                base_url=PAPERLESS_BASE_URL,
-                token=PAPERLESS_API_TOKEN,
-                client=http,
-            )
+        async with PaperlessClient(PAPERLESS_BASE_URL, PAPERLESS_API_TOKEN) as paperless:
             try:
                 result = await apply_approved_update(item, paperless=paperless)
             except Exception:
